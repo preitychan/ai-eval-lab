@@ -6,10 +6,12 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
     "deepeval>=1.0",
+    "langchain>=1.0",
     "langchain-chroma",
     "langchain-core",
     "langchain-openai",
     "langchain-text-splitters",
+    "langgraph",
     "openai>=1.0",
     "python-dotenv>=1.0",
     "pytest>=8.0",
