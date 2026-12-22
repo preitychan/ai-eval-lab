@@ -7,6 +7,7 @@ on:
 jobs:
   eval:
     runs-on: ubuntu-latest
+    environment: evals
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -17,4 +18,4 @@ jobs:
       - name: Run evals
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-        run: pytest -v
+        run: deepeval test run tests/
