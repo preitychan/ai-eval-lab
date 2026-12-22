@@ -1,0 +1,17 @@
+[
+  {
+    "input": "What is the capital of France?",
+    "expected_output": "The capital of France is Paris.",
+    "context": ["Paris is the capital and most populous city of France."]
+  },
+  {
+    "input": "How long is the refund window?",
+    "expected_output": "Refunds are accepted within 30 days of purchase.",
+    "context": ["Our policy allows refunds within 30 days of purchase with a receipt."]
+  },
+  {
+    "input": "Who wrote Pride and Prejudice?",
+    "expected_output": "Jane Austen wrote Pride and Prejudice.",
+    "context": ["Pride and Prejudice is an 1813 novel by Jane Austen."]
+  }
+]
