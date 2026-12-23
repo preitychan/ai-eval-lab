@@ -34,8 +34,8 @@ pytest tests/test_chatbot.py
 
 Roadmap
 [x] Chatbot
-[ ] RAG pipeline
-[ ] Agent
+[x] RAG pipeline
+[x] Agent
 [ ] CI via GitHub Actions
 [ ] Local judge/chat model
 
@@ -58,3 +58,27 @@ questions
 Contextual relevancy fails with every retrieved chunk that doesn't help the question, while recall needs enough chunks to cover the expected answer. No single `top_k` satisfies both here.
 
 **Decision:** one pipeline at `top_k=2`, relevancy threshold set from the measured baseline (`0.1`). It tracks retrieval noise rather than gating quality. Next ideas: a similarity cutoff, reranking, or query splitting.
+
+## Agent evals
+
+A LangChain (`create_agent`) support agent with three mock tools (`lookup_order`, `check_return_eligibility`, `calculate`). `run_agent()` returns the answer plus every tool call, so tests can grade how the agent got there, not only what it said. Mock data is deterministic, so tests never go stale.
+
+| Metric | Grades | Needs | Run with |
+|---|---|---|---|
+| `ToolCorrectness` (exact match) | right tools, nothing extra | `tools_called`, `expected_tools` | `pytest` or `deepeval test run` |
+| `TaskCompletion` | task was completed | `input`, `actual_output`, `tools_called` | either |
+| `GEval` (correctness) | answer vs. expected output | `expected_output` | either |
+| `ArgumentCorrectness` | arguments make sense for the request | `input`, `tools_called` (or the trace) | either |
+| `StepEfficiency` | no unnecessary steps | execution trace | `deepeval test run` only |
+| `PlanAdherence` | actions followed the stated plan | execution trace | `deepeval test run` only |
+
+Deterministic checks use plain pytest: for off-topic questions, `assert result.tools_called == []`. No judge needed.
+
+**Findings**
+
+- `ToolCorrectness` did not penalise extra tool calls by default (an extra call still scored 1.0). `should_exact_match=True` makes it fail on extras and wrong tools.
+- The trace metrics grade the agent's execution trace, recorded by DeepEval's `CallbackHandler`, so the tests pass a `Golden` to `assert_test` instead of a test case.
+- `PlanAdherence` needs a plan to grade. The agent only states one because the system prompt asks for a one-sentence plan before its first tool call.
+- Tool arguments like the `calculate` expression vary in wording, so tool tests compare names, and arguments are checked separately where they are deterministic (the order ID).
+
+**Results:** `[all agent tests pass]`

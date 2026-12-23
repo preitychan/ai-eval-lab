@@ -1,6 +1,6 @@
 import pytest
 from deepeval import assert_test
-from deepeval.metrics import GEval, TaskCompletionMetric, ToolCorrectnessMetric
+from deepeval.metrics import ArgumentCorrectnessMetric, GEval, TaskCompletionMetric, ToolCorrectnessMetric
 from deepeval.test_case import LLMTestCase, LLMTestCaseParams, ToolCall, ToolCallParams
 
 from app.agent import AgentResult, run_agent

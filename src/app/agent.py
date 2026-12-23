@@ -30,7 +30,10 @@ OTHER_RETURN_DAYS = 14
 SYSTEM_PROMPT = """You are a support agent for Acme Gadgets. Use the provided tools to
 look up facts instead of guessing, and use the fewest tool calls needed. Do not call a
 tool when you can answer without one. Only help with Acme orders, returns and simple
-price calculations; politely decline anything else. Be concise."""
+price calculations; politely decline anything else. Be concise.
+
+Before your first tool call, state your plan in one sentence: which tool(s) you will
+use and why. Do not add a plan when you answer without tools."""
 
 
 # --- Tools (the docstring is the description the model sees) -----------------------
@@ -125,12 +128,14 @@ def _text(content) -> str:
     return "".join(b.get("text", "") for b in content if isinstance(b, dict))
 
 
-def run_agent(question: str, max_steps: int = 5, agent=None) -> AgentResult:
+def run_agent(
+    question: str, max_steps: int = 5, agent=None, callbacks=None
+) -> AgentResult:
     agent = agent or build_agent()
     try:
         result = agent.invoke(
             {"messages": [{"role": "user", "content": question}]},
-            config={"recursion_limit": 2 * max_steps + 1},
+            config={"recursion_limit": 2 * max_steps + 1, "callbacks": callbacks or []},
         )
     except GraphRecursionError:
         return AgentResult(answer="Sorry, I could not complete that request.")
